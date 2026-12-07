@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.197 item 1 (red Unload): the destructive button. Same raised
+     shape as the royal buttons - dark bottom edge for thickness,
+     face lit from above - but red, so "switch it off" reads as off,
+     not as a normal action. Disabled reuses the flat grey. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#7F0000" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item android:bottom="3dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#E57373"
+                android:endColor="#C62828" />
+            <corners android:radius="12dp" />
+            <stroke
+                android:width="2dp"
+                android:color="#D4AF37" />
+        </shape>
+    </item>
+</layer-list>

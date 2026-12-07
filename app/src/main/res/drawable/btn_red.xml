@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.197 item 1 (red Unload): raised red at rest, pressed-in red
+     while tapped, flat grey when disabled - same states as the royal
+     buttons, just red so "off" reads as off. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:drawable="@drawable/btn_royal_disabled" />
+    <item android:state_pressed="true" android:drawable="@drawable/btn_red_pressed" />
+    <item android:drawable="@drawable/btn_red_normal" />
+</selector>

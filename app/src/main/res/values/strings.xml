@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Auto Call for Muse</string>
+    <string name="accessibility_service_description">Watches for the Muse app opening by voice command, then taps the Call button to start a voice call.</string>
+    <!-- v1.1992 item 1 (safety consent screen): the plain-English
+         clickwrap terms, verbatim from the Gemini handoff Dec 6. -->
+    <string name="safety_consent_full_text">
+IMPORTANT DRIVING SAFETY WARNING
+
+
+1. Set Up Only While Parked: You must install, configure contacts, grant permissions, and test voice aliases only while your vehicle is safely parked. Never interact with your screen or adjust settings while driving.
+
+
+2. Driver Responsibility: You are solely responsible for operating your vehicle safely and obeying all traffic and hands-free laws in your jurisdiction. This app does not guarantee accident-free or distraction-free driving.
+
+
+3. Independent Utility: Auto Call for Muse is an independent voice-shortcut utility and is not affiliated with, endorsed by, or supported by Meta Platforms, Inc.
+
+
+4. Disclaimer of Warranties ("AS IS"): This software is provided "AS IS" and "AS AVAILABLE" without warranties of any kind, express or implied, including fitness for a particular purpose, reliability, or uninterrupted operation.
+
+
+5. Limitation of Liability: To the maximum extent permitted by applicable law, the developer shall not be liable for any direct, indirect, incidental, consequential, or special damages—including property damage, personal injury, collision, or traffic citations—arising out of or related to your use or inability to use this app.
+</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.196 item 5 (stronger 3D buttons): the button sits clearly
+     raised at rest (8dp shadow) and sinks flat while pressed
+     (elevation 0 + 2dp downward shift), so the tap reads as a real
+     press. The 100 ms duration makes the sink smooth, not a snap. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <set>
+            <objectAnimator
+                android:propertyName="elevation"
+                android:valueTo="0dp"
+                android:duration="100" />
+            <objectAnimator
+                android:propertyName="translationY"
+                android:valueTo="2dp"
+                android:duration="100" />
+        </set>
+    </item>
+    <item>
+        <set>
+            <objectAnimator
+                android:propertyName="elevation"
+                android:valueTo="8dp"
+                android:duration="100" />
+            <objectAnimator
+                android:propertyName="translationY"
+                android:valueTo="0dp"
+                android:duration="100" />
+        </set>
+    </item>
+</selector>

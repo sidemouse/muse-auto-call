@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.pascal.museautocall'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.pascal.museautocall'
+        minSdk 26
+        targetSdk 34
+        versionCode 31
+        versionName '1.1992'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+}

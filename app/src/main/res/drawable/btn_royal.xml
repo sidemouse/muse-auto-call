@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.194 item 7 (3D buttons): raised look at rest, pressed-in look
+     while tapped. v1.196 item 6: a disabled button is flat grey. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:drawable="@drawable/btn_royal_disabled" />
+    <item android:state_pressed="true" android:drawable="@drawable/btn_royal_pressed" />
+    <item android:drawable="@drawable/btn_royal_normal" />
+</selector>

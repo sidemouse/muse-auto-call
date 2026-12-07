@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.196 item 6 (clear disabled states): button text is white
+     when the button works, faded grey when it is disabled. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:color="#BDBDBD" />
+    <item android:color="#FFFFFF" />
+</selector>

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- v1.9: lets the voice gate see when the Google Assistant is
+         listening via the phone mic (RECORD_AUDIO is needed to see
+         other apps' recording configs). The app never records or
+         stores audio itself - it only watches for the Assistant's
+         recording signal. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- v1.19.1: declares the overlay permission so the app appears
+         in Android's "Display over other apps" list (the Android 14
+         background-launch fallback for the call-redirection launch).
+         Without this declaration the app is never listed there. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- v1.19: lets the app resolve Muse's launch intent on
+         Android 11+ (package visibility). -->
+    <queries>
+        <package android:name="com.facebook.aura" />
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:label="@string/app_name"
+        android:theme="@android:style/Theme.Material.Light">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- v1.1992 item 1 (safety consent screen): the clickwrap
+             gate. Not a launcher - MainActivity redirects here in
+             onCreate when consent is not accepted, because the five
+             voice aliases target MainActivity directly and would
+             bypass a launcher swap. Internal only. -->
+        <activity
+            android:name=".SafetyConsentActivity"
+            android:exported="false" />
+        <!-- v1.196 item 1 (voice-launcher aliases): five pre-declared
+             launcher slots, OFF by default. Manifest alias labels are
+             fixed at build time, so a typed name can never become an
+             alias label - these slots only carry fixed labels. The
+             user-typed names live in Settings and become dynamic
+             shortcuts instead (see
+             MainActivity.publishVoiceNameShortcuts), which do carry
+             the typed label. Each slot is switched on from the
+             "Voice names" section; an enabled slot shows as an extra
+             app icon in the launcher.
+             v1.198 (queue item 1, v2 handoff): slots 3-5 now carry
+             the real dictionary names Gemini recognizes - Liliana,
+             Lilliana, Leilani - so "Hey Google, open [name]" indexes
+             them. Slots 1-2 keep the generic Muse names. -->
+        <activity-alias
+            android:name=".AliasMuse"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="Muse">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".AliasMuseApp"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="Muse App">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".AliasLiliana"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="Liliana">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".AliasLilliana"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="Lilliana">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".AliasLeilani"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="Leilani">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <service
+            android:name=".MuseCallService"
+            android:exported="false"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+        <!-- v1.194 item 5: home-screen widget - shows whether the
+             service is on; tapping it opens the app. -->
+        <receiver
+            android:name=".AutoCallWidgetProvider"
+            android:exported="true"
+            android:label="Auto Call for Muse">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/auto_call_widget_info" />
+        </receiver>
+        <!-- v1.19: intercepts the dummy "call Leiliana" (555-0199)
+             while Google Maps is navigating, cancels the cellular
+             call and opens Muse over Maps. -->
+        <service
+            android:name=".MuseCallRedirectionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_CALL_REDIRECTION_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallRedirectionService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
