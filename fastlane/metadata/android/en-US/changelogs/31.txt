@@ -1,0 +1,1 @@
+v1.1992 — First-launch safety consent: the app now shows its Safe Driving & Terms of Use and asks you to agree before it does anything. The terms can be re-read any time from Advanced → Safety Terms.
