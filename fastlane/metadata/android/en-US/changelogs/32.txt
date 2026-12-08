@@ -1,0 +1,1 @@
+v1.1992 — Added a 'Made by People Software' credit line on the main screen; tap it to visit peoplesoftware.app.
