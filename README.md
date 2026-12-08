@@ -9,7 +9,7 @@ listing. Full instructions are in the PDF linked on that page.
 
 ## How it works
 
-- Say "Hey Google, call Liliana" (or "open Muse app") — any combination of
+- Say "Hey Google, call [name]" (or "open Muse app") — any combination of
   open/call and Muse app / Liliana / Lilliana / Leilani works.
 - The app watches for Muse (`com.facebook.aura`) coming to the foreground
   and only acts on a voice open: it looks for a voice signal in the 12
@@ -37,7 +37,7 @@ while driving.
 - Accessibility service: watches for Muse coming to the foreground and
   taps the Call button. Android will ask you to allow restricted settings
   for it — see [docs/restricted-settings.md](docs/restricted-settings.md).
-- Call redirection role: intercepts the placeholder "call Liliana" so it
+- Call redirection role: intercepts the placeholder "call [name]" so it
   opens Muse instead of dialing.
 - Microphone: lets the voice gate see when the Assistant is listening via
   the phone mic. The app never records or stores audio — it only watches

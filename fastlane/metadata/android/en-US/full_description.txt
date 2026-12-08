@@ -1,6 +1,6 @@
 Auto Call for Muse — hands-free Muse calls while driving.
 
-Say "Hey Google, call Liliana" (or "open Muse app") and the app taps the Call button when Muse opens, so a voice call starts by itself. No hands on the phone while driving.
+Say "Hey Google, call [name]" (or "open Muse app") and the app taps the Call button when Muse opens, so a voice call starts by itself. No hands on the phone while driving.
 
 It is an automation tool: it uses Android's accessibility service to watch for Muse coming to the foreground and tap the Call button. It is not an accessibility app.
 
@@ -13,7 +13,7 @@ How it works:
 
 Permissions — what they are for:
 - Accessibility service: watches for Muse coming to the foreground and taps the Call button.
-- Call redirection role: intercepts the placeholder "call Liliana" so it opens Muse instead of dialing.
+- Call redirection role: intercepts the placeholder "call [name]" so it opens Muse instead of dialing.
 - Microphone: lets the voice gate see when the Assistant is listening. The app never records or stores audio.
 - Display over other apps: fallback so the call can be launched from the background.
 - Bluetooth: checks whether a headset is connected when "Require Bluetooth headset" is on.
