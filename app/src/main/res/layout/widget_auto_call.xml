@@ -11,9 +11,10 @@
     android:padding="8dp">
 
     <TextView
+        android:id="@+id/widget_title_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Auto Call"
+        android:text="Call Muse"
         android:textColor="#FFFFFF"
         android:textSize="14sp"
         android:textStyle="bold" />

@@ -84,6 +84,13 @@ public class MuseCallService extends AccessibilityService {
     // icon beside the title mutes the button sounds. Off by
     // default - a first install starts unmuted.
     public static final String KEY_BUTTON_SOUNDS_MUTED = "button_sounds_muted";
+    // v1.3.0 item 2 (call timer): epoch ms of the last auto-tap
+    // (0 = no call timing), and the last finished call's length.
+    public static final String KEY_CALL_START_MS = "call_start_ms";
+    public static final String KEY_LAST_CALL_MS = "last_call_ms";
+    // v1.3.0 item 7 (favorite call times): 24 comma-separated
+    // counts, one per hour of day, bumped on every auto-tap.
+    public static final String KEY_HOUR_STATS = "hour_stats";
 
     // Fallback tap spot as fractions of screen size (seed = the BLU K10
     // spot 541/720 across, 162/1600 down). Fractions travel across
@@ -319,6 +326,15 @@ public class MuseCallService extends AccessibilityService {
     private static final long CALL_ACTIVE_MEMORY_MS = 5 * 60_000L;
 
     private void noteCallEnded() {
+        // v1.3.0 item 2: close out the call timer on the same
+        // positive call-ended evidence that starts the cooldown.
+        long started = getPrefs().getLong(KEY_CALL_START_MS, 0L);
+        if (started > 0L) {
+            getPrefs().edit()
+                    .putLong(KEY_LAST_CALL_MS, System.currentTimeMillis() - started)
+                    .putLong(KEY_CALL_START_MS, 0L)
+                    .apply();
+        }
         callCooldownUntilMs = System.currentTimeMillis() + POST_CALL_COOLDOWN_MS;
         Log.i(TAG, "Call ended - post-call cooldown for " + (POST_CALL_COOLDOWN_MS / 1000) + "s");
     }
@@ -984,7 +1000,24 @@ public class MuseCallService extends AccessibilityService {
     // Call tap (label tap and fallback tap both start a call).
     private void incrementCallCount() {
         SharedPreferences p = getPrefs();
-        p.edit().putInt(KEY_CALL_COUNT, p.getInt(KEY_CALL_COUNT, 0) + 1).apply();
+        // v1.3.0 item 2: the timer starts at the auto-tap.
+        // v1.3.0 item 7: tally the hour for favorite-times stats.
+        int[] hours = new int[24];
+        String[] parts = p.getString(KEY_HOUR_STATS, "").split(",");
+        for (int i = 0; i < 24 && i < parts.length; i++) {
+            try { hours[i] = Integer.parseInt(parts[i].trim()); }
+            catch (NumberFormatException ignored) { }
+        }
+        hours[java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)]++;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 24; i++) {
+            if (i > 0) sb.append(',');
+            sb.append(hours[i]);
+        }
+        p.edit().putInt(KEY_CALL_COUNT, p.getInt(KEY_CALL_COUNT, 0) + 1)
+                .putLong(KEY_CALL_START_MS, System.currentTimeMillis())
+                .putString(KEY_HOUR_STATS, sb.toString())
+                .apply();
     }
 
     // v1.194 item 3 (chime on auto-tap): a short two-note chime when

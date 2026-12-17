@@ -49,7 +49,7 @@ javac -source 17 -target 17 -nowarn \
   app/src/main/java/com/pascal/museautocall/MuseCallRedirectionService.java \
   app/src/main/java/com/pascal/museautocall/AutoCallWidgetProvider.java \
   app/src/main/java/com/pascal/museautocall/ConsentManager.java \
-  app/src/main/java/com/pascal/museautocall/SafetyConsentActivity.java
+  app/src/main/java/com/pascal/museautocall/SafetyConsentActivity.java app/src/main/java/com/pascal/museautocall/ScheduleReceiver.java
 
 # 5. Dex + obfuscate with R8 (v1.15). --release strips debug info
 # and renames private members per proguard-rules.pro; the two app

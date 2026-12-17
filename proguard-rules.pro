@@ -49,3 +49,9 @@
     public <init>();
     protected void onCreate(android.os.Bundle);
 }
+
+# v1.3.0: reminder / scheduled-call / boot receiver, named in manifest.
+-keep public class com.pascal.museautocall.ScheduleReceiver {
+    public <init>();
+    public void onReceive(android.content.Context, android.content.Intent);
+}

@@ -15,6 +15,10 @@
          background-launch fallback for the call-redirection launch).
          Without this declaration the app is never listed there. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- v1.3.0 items 1+4: call-reminder notifications, and
+         re-arming reminders / scheduled calls after a reboot. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- v1.19: lets the app resolve Muse's launch intent on
          Android 11+ (package visibility). -->
@@ -130,6 +134,7 @@
             android:label="Auto Call for Muse">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.pascal.museautocall.ACTION_WIDGET_CALL" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -146,5 +151,18 @@
                 <action android:name="android.telecom.CallRedirectionService" />
             </intent-filter>
         </service>
+        <!-- v1.3.0 items 1+4: fires call reminders and scheduled
+             auto-calls; BOOT_COMPLETED re-arms them. Exported for
+             the boot broadcast; the receiver re-checks prefs
+             before acting, so a stray intent does nothing. -->
+        <receiver
+            android:name=".ScheduleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="com.pascal.museautocall.ACTION_REMINDER" />
+                <action android:name="com.pascal.museautocall.ACTION_SCHEDULED_CALL" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

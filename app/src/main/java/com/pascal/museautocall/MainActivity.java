@@ -13,11 +13,14 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
+import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
@@ -81,6 +84,22 @@ public class MainActivity extends Activity {
     private static final String KEY_ADVANCED_EXPANDED = "advanced_expanded";
     private LinearLayout advancedBody;
     private TextView advancedHeader;
+    // v1.3.0: collapsible section bodies/headers (items 8+9),
+    // timer/stats views (items 2+7). setupBody is special: it
+    // auto-collapses once accessibility is detected on.
+    private LinearLayout setupBody;
+    private TextView setupHeader;
+    private TextView timerText;
+    private TextView statsText;
+    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private final Runnable timerTick = new Runnable() {
+        @Override public void run() {
+            updateTimerText();
+            timerHandler.postDelayed(this, 1000L);
+        }
+    };
+    private static final String KEY_SETUP_RESET_PENDING = "setup_reset_pending";
+    private static final String KEY_NOTES = "call_notes";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,6 +121,9 @@ public class MainActivity extends Activity {
             finish();
             return;
         }
+        // v1.3.0 item 10: the action bar repeated the app name
+        // above the in-layout title - hide it, keep the lower one.
+        if (getActionBar() != null) getActionBar().hide();
         setContentView(R.layout.activity_main);
 
         packageField = findViewById(R.id.package_field);
@@ -170,8 +192,15 @@ public class MainActivity extends Activity {
         if (storedVersion != currentVersion) {
             prefs().edit().putInt(MuseCallService.KEY_LAST_VERSION_CODE, currentVersion).apply();
             prefs().edit().putString(MuseCallService.KEY_VOICE_NAMES_SIG, "").apply();
+            // v1.3.0 item 9: after an update, Setup shows expanded
+            // again (accessibility turns off on update anyway);
+            // auto-collapse resumes once the user toggles it or
+            // the service is detected on after that first look.
+            prefs().edit().putBoolean(KEY_SETUP_RESET_PENDING, true)
+                    .remove("section_setup_expanded").apply();
         }
         maybePublishVoiceNameShortcuts();
+        wireV130Sections();
 
         // v1.1991 item 5 (sound icon + quieter buttons): the speaker
         // icon beside the title mutes the button sounds. Tapping it
@@ -227,6 +256,18 @@ public class MainActivity extends Activity {
             Intent intent = new Intent(this, SafetyConsentActivity.class);
             intent.putExtra(SafetyConsentActivity.EXTRA_VIEW_ONLY, true);
             startActivity(intent);
+        });
+
+        // Item 1 (Dec 7, 2026): People Software credit footer -
+        // tap opens the People Software home page in the browser.
+        // The underline marks it as a link; colorizeViews already
+        // gives it the body color in both day and night modes.
+        TextView footerCredit = findViewById(R.id.footer_credit);
+        footerCredit.setPaintFlags(footerCredit.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        footerCredit.setOnClickListener(v -> {
+            playClick();
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://peoplesoftware.app")));
         });
 
         Button accessButton = findViewById(R.id.accessibility_button);
@@ -349,9 +390,22 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        timerHandler.removeCallbacks(timerTick);
+        // v1.3.0 item 9: the post-update expanded Setup has been
+        // seen; from the next launch, auto-collapse applies again.
+        if (prefs().getBoolean(KEY_SETUP_RESET_PENDING, false)) {
+            prefs().edit().putBoolean(KEY_SETUP_RESET_PENDING, false).apply();
+        }
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         refreshStatus();
+        timerHandler.removeCallbacks(timerTick);
+        timerHandler.post(timerTick);
         // v1.194 item 7 (royal colors): re-paint in case the mode
         // changed while the app was away.
         applyRoyalTheme();
@@ -468,6 +522,10 @@ public class MainActivity extends Activity {
                         || id == R.id.header_service
                         || id == R.id.header_voice_names
                         || id == R.id.header_actions
+                        || id == R.id.header_permissions
+                        || id == R.id.header_additional
+                        || id == R.id.header_schedule
+                        || id == R.id.header_notes
                         || id == R.id.header_advanced) {
                     ((TextView) v).setTextColor(gold);
                 } else {
@@ -852,6 +910,18 @@ public class MainActivity extends Activity {
         setStepTick(R.id.step_tick_3, btGranted && micGranted);
         setStepTick(R.id.step_tick_4, isCallRedirectionRoleHeld());
         setStepTick(R.id.step_tick_5, isBatteryUnrestricted());
+        // v1.3.0 items 2+7: timer and favorite-times readouts.
+        updateTimerText();
+        updateStatsText();
+        // v1.3.0 item 9: Setup auto-collapses once accessibility
+        // is detected on, unless an update just reset it and the
+        // user has not toggled it since.
+        if (setupBody != null && serviceOn
+                && !prefs().getBoolean(KEY_SETUP_RESET_PENDING, false)
+                && setupBody.getVisibility() == View.VISIBLE) {
+            setSectionExpanded(setupHeader, setupBody, "Setup", false);
+            prefs().edit().putBoolean("section_setup_expanded", false).apply();
+        }
         // v1.194 item 5 (home-screen widget): push the service state
         // to the widget whenever the status refreshes.
         AutoCallWidgetProvider.updateAllWidgets(this);
@@ -888,4 +958,358 @@ public class MainActivity extends Activity {
             return false;
         }
     }
+    // ---- v1.3.0 wiring (queue items 1-9) ----
+
+    private void setSectionExpanded(TextView header, LinearLayout body,
+                                    String label, boolean expanded) {
+        if (body == null || header == null) return;
+        body.setVisibility(expanded ? View.VISIBLE : View.GONE);
+        header.setText(label + (expanded ? " \u25BE" : " \u25B8"));
+    }
+
+    // Item 8: one collapsible section. The user's last toggle is
+    // remembered; defaultExpanded applies on first run.
+    private void wireSection(int headerId, int bodyId, String label,
+                             String prefKey, boolean defaultExpanded) {
+        TextView header = findViewById(headerId);
+        LinearLayout body = findViewById(bodyId);
+        if (header == null || body == null) return;
+        setSectionExpanded(header, body, label,
+                prefs().getBoolean(prefKey, defaultExpanded));
+        header.setOnClickListener(v -> {
+            playClick();
+            boolean expanded = body.getVisibility() != View.VISIBLE;
+            setSectionExpanded(header, body, label, expanded);
+            prefs().edit().putBoolean(prefKey, expanded).apply();
+        });
+    }
+
+    private void wireV130Sections() {
+        // Item 9: Setup - expanded by default / after an update,
+        // auto-collapsed in refreshStatus when accessibility is on.
+        setupHeader = findViewById(R.id.header_setup);
+        setupBody = findViewById(R.id.setup_body);
+        if (setupHeader != null && setupBody != null) {
+            boolean expanded = prefs().getBoolean(KEY_SETUP_RESET_PENDING, false)
+                    || prefs().getBoolean("section_setup_expanded", !isServiceEnabled());
+            setSectionExpanded(setupHeader, setupBody, "Setup", expanded);
+            setupHeader.setOnClickListener(v -> {
+                playClick();
+                boolean now = setupBody.getVisibility() != View.VISIBLE;
+                setSectionExpanded(setupHeader, setupBody, "Setup", now);
+                prefs().edit().putBoolean("section_setup_expanded", now)
+                        .putBoolean(KEY_SETUP_RESET_PENDING, false).apply();
+            });
+        }
+        // Item 8 defaults: Permissions + Service expanded;
+        // Voice names, Additional Entries, Actions collapsed.
+        wireSection(R.id.header_permissions, R.id.permissions_body,
+                "3. Permissions", "section_permissions_expanded", true);
+        wireSection(R.id.header_service, R.id.service_body,
+                "Service", "section_service_expanded", true);
+        wireSection(R.id.header_voice_names, R.id.voice_names_body,
+                "Voice names", "section_voice_expanded", false);
+        wireSection(R.id.header_additional, R.id.additional_body,
+                "Additional Entries", "section_additional_expanded", false);
+        wireSection(R.id.header_actions, R.id.actions_body,
+                "Actions", "section_actions_expanded", false);
+        wireSection(R.id.header_schedule, R.id.schedule_body,
+                "Reminders & schedule", "section_schedule_expanded", false);
+        wireSection(R.id.header_notes, R.id.notes_body,
+                "Call notes", "section_notes_expanded", false);
+
+        timerText = findViewById(R.id.timer_text);
+        statsText = findViewById(R.id.stats_text);
+        Button stopTimer = findViewById(R.id.stop_timer_button);
+        if (stopTimer != null) stopTimer.setOnClickListener(v -> {
+            playClick();
+            long started = prefs().getLong(MuseCallService.KEY_CALL_START_MS, 0L);
+            if (started > 0L) {
+                prefs().edit()
+                        .putLong(MuseCallService.KEY_LAST_CALL_MS,
+                                System.currentTimeMillis() - started)
+                        .putLong(MuseCallService.KEY_CALL_START_MS, 0L)
+                        .apply();
+            }
+            updateTimerText();
+        });
+
+        wireRemindersAndSchedule();
+        wireNotes();
+        updateTimerText();
+        updateStatsText();
+    }
+
+    private static String fmtDuration(long ms) {
+        long sec = Math.max(0L, ms / 1000L);
+        return String.format(java.util.Locale.US, "%d:%02d:%02d",
+                sec / 3600, (sec % 3600) / 60, sec % 60);
+    }
+
+    // Item 2: live elapsed time from the auto-tap; last call
+    // length once it ends (service closes it out) or Stop is hit.
+    private void updateTimerText() {
+        if (timerText == null) return;
+        long started = prefs().getLong(MuseCallService.KEY_CALL_START_MS, 0L);
+        long last = prefs().getLong(MuseCallService.KEY_LAST_CALL_MS, 0L);
+        if (started > 0L) {
+            timerText.setText("Call timer: "
+                    + fmtDuration(System.currentTimeMillis() - started));
+        } else if (last > 0L) {
+            timerText.setText("Last call: " + fmtDuration(last));
+        } else {
+            timerText.setText("Call timer: not running");
+        }
+    }
+
+    // Item 7: top hours by auto-dialed calls.
+    private void updateStatsText() {
+        if (statsText == null) return;
+        int[] hours = new int[24];
+        String[] parts = prefs().getString(MuseCallService.KEY_HOUR_STATS, "").split(",");
+        int total = 0;
+        for (int i = 0; i < 24 && i < parts.length; i++) {
+            try { hours[i] = Integer.parseInt(parts[i].trim()); }
+            catch (NumberFormatException ignored) { }
+            total += hours[i];
+        }
+        if (total == 0) {
+            statsText.setText("Favorite call times: no calls yet");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Favorite call times:");
+        boolean[] used = new boolean[24];
+        for (int rank = 0; rank < 3; rank++) {
+            int best = -1;
+            for (int i = 0; i < 24; i++) {
+                if (!used[i] && hours[i] > 0
+                        && (best < 0 || hours[i] > hours[best])) best = i;
+            }
+            if (best < 0) break;
+            used[best] = true;
+            sb.append(String.format(java.util.Locale.US, " %02d:00 (%d)%s",
+                    best, hours[best], rank < 2 ? "," : ""));
+        }
+        statsText.setText(sb.toString());
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS}, 3);
+        }
+    }
+
+    // Parse "HH:MM" (24h). Returns {hour, minute} or null.
+    private int[] parseTimeField(EditText field) {
+        if (field == null) return null;
+        String[] parts = field.getText().toString().trim().split(":");
+        if (parts.length != 2) return null;
+        try {
+            int h = Integer.parseInt(parts[0].trim());
+            int m = Integer.parseInt(parts[1].trim());
+            if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+            return new int[]{h, m};
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private void refreshRemindersText() {
+        TextView text = findViewById(R.id.reminders_text);
+        if (text == null) return;
+        String all = prefs().getString(ScheduleReceiver.KEY_REMINDERS, "");
+        if (all.isEmpty()) {
+            text.setText("No reminders set");
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat(
+                "EEE HH:mm", java.util.Locale.US);
+        for (String line : all.split("\n")) {
+            int bar = line.indexOf('|');
+            if (bar <= 0) continue;
+            try {
+                long when = Long.parseLong(line.substring(0, bar));
+                if (sb.length() > 0) sb.append('\n');
+                sb.append("Call ").append(line.substring(bar + 1))
+                        .append(" - ").append(fmt.format(new java.util.Date(when)));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        text.setText(sb.length() == 0 ? "No reminders set" : sb.toString());
+    }
+
+    private void refreshSchedStatus() {
+        TextView text = findViewById(R.id.sched_status_text);
+        if (text == null) return;
+        if (!prefs().getBoolean(ScheduleReceiver.KEY_SCHED_ENABLED, false)) {
+            text.setText("Scheduled auto-call is off");
+            return;
+        }
+        long next = prefs().getLong(ScheduleReceiver.KEY_SCHED_NEXT_MS, 0L);
+        String[] repeats = {"Once", "Daily", "Weekly"};
+        int repeat = prefs().getInt(ScheduleReceiver.KEY_SCHED_REPEAT, 0);
+        text.setText("Next scheduled call: " + (next > 0L
+                ? new java.text.SimpleDateFormat("EEE HH:mm", java.util.Locale.US)
+                        .format(new java.util.Date(next))
+                : "?") + " (" + repeats[Math.min(repeat, 2)] + ")");
+    }
+
+    // Items 1, 4, 5.
+    private void wireRemindersAndSchedule() {
+        EditText nameField = findViewById(R.id.reminder_name_field);
+        EditText timeField = findViewById(R.id.reminder_time_field);
+        Button addReminder = findViewById(R.id.add_reminder_button);
+        if (addReminder != null) addReminder.setOnClickListener(v -> {
+            playClick();
+            int[] hm = parseTimeField(timeField);
+            String name = nameField == null ? ""
+                    : nameField.getText().toString().trim();
+            if (hm == null || name.isEmpty()) {
+                Toast.makeText(this, "Enter a name and a time like 09:00",
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+            requestNotificationPermission();
+            ScheduleReceiver.addReminder(this,
+                    ScheduleReceiver.nextTimeOfDay(hm[0], hm[1]), name);
+            refreshRemindersText();
+            Toast.makeText(this, "Reminder set: call " + name,
+                    Toast.LENGTH_SHORT).show();
+        });
+        Button clearReminders = findViewById(R.id.clear_reminders_button);
+        if (clearReminders != null) clearReminders.setOnClickListener(v -> {
+            playClick();
+            ScheduleReceiver.clearReminders(this);
+            refreshRemindersText();
+        });
+        refreshRemindersText();
+
+        CheckBox schedBox = findViewById(R.id.sched_enabled_box);
+        EditText schedTime = findViewById(R.id.sched_time_field);
+        Button repeatButton = findViewById(R.id.sched_repeat_button);
+        String[] repeats = {"Once", "Daily", "Weekly"};
+        if (schedTime != null) {
+            schedTime.setText(String.format(java.util.Locale.US, "%02d:%02d",
+                    prefs().getInt(ScheduleReceiver.KEY_SCHED_HOUR, 9),
+                    prefs().getInt(ScheduleReceiver.KEY_SCHED_MINUTE, 0)));
+        }
+        if (repeatButton != null) {
+            repeatButton.setText("Repeat: "
+                    + repeats[prefs().getInt(ScheduleReceiver.KEY_SCHED_REPEAT, 0)]);
+            repeatButton.setOnClickListener(v -> {
+                playClick();
+                int next = (prefs().getInt(ScheduleReceiver.KEY_SCHED_REPEAT, 0) + 1) % 3;
+                prefs().edit().putInt(ScheduleReceiver.KEY_SCHED_REPEAT, next).apply();
+                repeatButton.setText("Repeat: " + repeats[next]);
+                if (prefs().getBoolean(ScheduleReceiver.KEY_SCHED_ENABLED, false)) {
+                    ScheduleReceiver.armScheduled(this);
+                }
+                refreshSchedStatus();
+            });
+        }
+        if (schedBox != null) {
+            // Item 4: opt-in, off by default.
+            schedBox.setChecked(
+                    prefs().getBoolean(ScheduleReceiver.KEY_SCHED_ENABLED, false));
+            schedBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (isChecked) {
+                    int[] hm = parseTimeField(schedTime);
+                    if (hm == null) {
+                        schedBox.setChecked(false);
+                        Toast.makeText(this, "Enter a time like 09:00 first",
+                                Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    prefs().edit()
+                            .putInt(ScheduleReceiver.KEY_SCHED_HOUR, hm[0])
+                            .putInt(ScheduleReceiver.KEY_SCHED_MINUTE, hm[1])
+                            .putBoolean(ScheduleReceiver.KEY_SCHED_ENABLED, true)
+                            .apply();
+                    // Item 5: exact disclaimer as a toast on enable
+                    // (it also stands in the section as text).
+                    Toast.makeText(this,
+                            "Warning: scheduled calls use Muse tokens even if you're not there.",
+                            Toast.LENGTH_LONG).show();
+                    requestNotificationPermission();
+                } else {
+                    prefs().edit()
+                            .putBoolean(ScheduleReceiver.KEY_SCHED_ENABLED, false)
+                            .apply();
+                }
+                ScheduleReceiver.armScheduled(this);
+                refreshSchedStatus();
+            });
+        }
+        refreshSchedStatus();
+    }
+
+    // Item 6: unlimited notes, newest first, search + share.
+    private void showNotes(String filter) {
+        TextView text = findViewById(R.id.notes_text);
+        if (text == null) return;
+        String all = prefs().getString(KEY_NOTES, "");
+        if (all.isEmpty()) {
+            text.setText("No notes yet");
+            return;
+        }
+        if (filter == null || filter.trim().isEmpty()) {
+            text.setText(all);
+            return;
+        }
+        String needle = filter.trim().toLowerCase(java.util.Locale.US);
+        StringBuilder sb = new StringBuilder();
+        for (String block : all.split("\n\n")) {
+            if (block.toLowerCase(java.util.Locale.US).contains(needle)) {
+                if (sb.length() > 0) sb.append("\n\n");
+                sb.append(block);
+            }
+        }
+        text.setText(sb.length() == 0 ? "No notes match" : sb.toString());
+    }
+
+    private void wireNotes() {
+        EditText noteField = findViewById(R.id.note_field);
+        EditText searchField = findViewById(R.id.note_search_field);
+        Button addNote = findViewById(R.id.add_note_button);
+        if (addNote != null) addNote.setOnClickListener(v -> {
+            playClick();
+            String note = noteField == null ? ""
+                    : noteField.getText().toString().trim();
+            if (note.isEmpty()) return;
+            String stamp = new java.text.SimpleDateFormat(
+                    "yyyy-MM-dd HH:mm", java.util.Locale.US)
+                    .format(new java.util.Date());
+            String all = prefs().getString(KEY_NOTES, "");
+            prefs().edit().putString(KEY_NOTES,
+                    stamp + " - " + note + (all.isEmpty() ? "" : "\n\n" + all))
+                    .apply();
+            noteField.setText("");
+            showNotes(null);
+        });
+        Button search = findViewById(R.id.search_notes_button);
+        if (search != null) search.setOnClickListener(v -> {
+            playClick();
+            showNotes(searchField == null ? "" : searchField.getText().toString());
+        });
+        Button export = findViewById(R.id.export_notes_button);
+        if (export != null) export.setOnClickListener(v -> {
+            playClick();
+            String all = prefs().getString(KEY_NOTES, "");
+            if (all.isEmpty()) {
+                Toast.makeText(this, "No notes to export", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Intent send = new Intent(Intent.ACTION_SEND)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, "Auto Call notes")
+                    .putExtra(Intent.EXTRA_TEXT, all);
+            startActivity(Intent.createChooser(send, "Export notes"));
+        });
+        showNotes(null);
+    }
+
 }

@@ -70,6 +70,31 @@
             android:text="Calls auto-dialed: 0" />
 
         <TextView
+            android:id="@+id/timer_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Call timer: not running" />
+
+        <Button
+            android:id="@+id/stop_timer_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/btn_royal"
+            android:stateListAnimator="@animator/btn_royal_elevation"
+            android:text="Stop timer"
+            android:textColor="@color/btn_royal_text"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/stats_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Favorite call times: no calls yet" />
+
+        <TextView
             android:id="@+id/cooldown_note_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -113,12 +138,21 @@
         <!-- SETUP -->
         <TextView
             android:id="@+id/header_setup"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Setup"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="Setup \u25BE"
             android:textSize="18sp"
             android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/setup_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -220,9 +254,21 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="3. Allow the permissions below." />
+                android:id="@+id/header_permissions"
+                android:clickable="true"
+                android:focusable="true"
+                android:text="3. Permissions \u25BE"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
+
+
+        <LinearLayout
+            android:id="@+id/permissions_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -298,6 +344,9 @@
             android:text="Turn off permissions in Settings"
             android:textColor="@color/btn_royal_text"
             android:textStyle="bold" />
+
+
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -390,15 +439,27 @@
 
         </LinearLayout>
 
+
+        </LinearLayout>
+
         <!-- SERVICE -->
         <TextView
             android:id="@+id/header_service"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Service"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="Service \u25BE"
             android:textSize="18sp"
             android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/service_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -514,15 +575,28 @@
 
         </LinearLayout>
 
+
+        </LinearLayout>
+
         <!-- VOICE NAMES -->
         <TextView
             android:id="@+id/header_voice_names"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Voice names"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="Voice names \u25B8"
             android:textSize="18sp"
             android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/voice_names_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
 
         <TextView
             android:layout_width="wrap_content"
@@ -646,10 +720,28 @@
         </LinearLayout>
 
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/header_additional"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Launcher entries - extra app icons you can switch on. They only carry fixed names, so they are no substitute for the typed names above." />
+            android:clickable="true"
+            android:focusable="true"
+            android:text="Additional Entries \u25B8"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Extra app icons you can switch on. They only carry fixed names, so they are no substitute for the typed names above." />
+        <LinearLayout
+            android:id="@+id/additional_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
 
         <CheckBox
             android:id="@+id/alias_box_1"
@@ -686,15 +778,30 @@
             android:layout_marginTop="8dp"
             android:text="Launcher entry: Leilani" />
 
+
+        </LinearLayout>
+
+        </LinearLayout>
+
         <!-- ACTIONS -->
         <TextView
             android:id="@+id/header_actions"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Actions"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="Actions \u25B8"
             android:textSize="18sp"
             android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/actions_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -782,6 +889,203 @@
                 android:textColor="#D4AF37"
                 android:textSize="18sp"
                 android:textStyle="bold" />
+
+        </LinearLayout>
+
+
+        </LinearLayout>
+
+        <!-- v1.3.0 items 1,4,5: reminders + scheduled auto-call -->
+        <TextView
+            android:id="@+id/header_schedule"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="Reminders &amp; schedule \u25B8"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/schedule_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Call reminder: who, and at what time (24h HH:MM)?" />
+
+        <EditText
+            android:id="@+id/reminder_name_field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Name to call"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/reminder_time_field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="09:00"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/add_reminder_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/btn_royal"
+            android:stateListAnimator="@animator/btn_royal_elevation"
+            android:text="Add reminder"
+            android:textColor="@color/btn_royal_text"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/reminders_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="No reminders set" />
+
+        <Button
+            android:id="@+id/clear_reminders_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/btn_royal"
+            android:stateListAnimator="@animator/btn_royal_elevation"
+            android:text="Clear reminders"
+            android:textColor="@color/btn_royal_text"
+            android:textStyle="bold" />
+
+        <CheckBox
+            android:id="@+id/sched_enabled_box"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Scheduled auto-call" />
+
+        <TextView
+            android:id="@+id/disclaimer_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Warning: scheduled calls use Muse tokens even if you're not there."
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/sched_time_field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="09:00"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/sched_repeat_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/btn_royal"
+            android:stateListAnimator="@animator/btn_royal_elevation"
+            android:text="Repeat: Once"
+            android:textColor="@color/btn_royal_text"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/sched_status_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Scheduled auto-call is off" />
+
+        </LinearLayout>
+
+        <!-- v1.3.0 item 6: call notes -->
+        <TextView
+            android:id="@+id/header_notes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="Call notes \u25B8"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/notes_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+        <EditText
+            android:id="@+id/note_field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Write a note about a call"
+            android:inputType="textMultiLine" />
+
+        <Button
+            android:id="@+id/add_note_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/btn_royal"
+            android:stateListAnimator="@animator/btn_royal_elevation"
+            android:text="Add note"
+            android:textColor="@color/btn_royal_text"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/note_search_field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Search notes"
+            android:inputType="text" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/search_notes_button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/btn_royal"
+                android:stateListAnimator="@animator/btn_royal_elevation"
+                android:text="Search"
+                android:textColor="@color/btn_royal_text"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/export_notes_button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/btn_royal"
+                android:stateListAnimator="@animator/btn_royal_elevation"
+                android:text="Export / share"
+                android:textColor="@color/btn_royal_text"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/notes_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="No notes yet" />
 
         </LinearLayout>
 
@@ -905,6 +1209,23 @@
             android:textStyle="bold" />
 
         </LinearLayout>
+
+        <!-- Item 1 (Dec 7, 2026): People Software credit - a
+             visible footer line, tap opens the People Software
+             home page. Sits below Advanced, outside the collapsible
+             body, so it is always visible at the bottom of the
+             screen. colorizeViews gives it the body color in both
+             modes; the underline (set in MainActivity) marks it
+             as a link. -->
+        <TextView
+            android:id="@+id/footer_credit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"
+            android:text="Made by People Software"
+            android:textSize="12sp" />
 
     </LinearLayout>
 </ScrollView>
