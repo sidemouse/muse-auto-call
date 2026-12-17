@@ -1,0 +1,1 @@
+v1.3.0 — Call reminders, call timer, favorites widget, scheduled calls (opt-in), call notes with search/export, favorite call times, collapsible sections.
